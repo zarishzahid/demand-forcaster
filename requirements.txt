@@ -1,4 +1,4 @@
-srreamlit
+streamlit
 pandas
 numpy
 statsmodels
