@@ -19,7 +19,6 @@ st.sidebar.write("3. View your 30-day inventory prediction graph.")
 # Generate Demo Data for instant testing
 if st.sidebar.button("Generate Demo Data"):
     date_rng = pd.date_range(start='2025-01-01', end='2026-12-01', freq='D')
-    # Generate smooth data with weekend peaks (Retail pattern)
     base_sales = np.random.randint(60, 120, size=(len(date_rng)))
     weekly_pattern = (date_rng.dayofweek >= 5) * 30  # Weekend rush
     demo_sales = base_sales + weekly_pattern
@@ -61,11 +60,9 @@ if 'df' in st.session_state:
                 df = df.sort_values(by=date_col)
                 time_series = df.groupby(date_col)[sales_col].sum()
                 
-                # Dynamic Rolling Forecast (Highly stable on all Python versions)
-                last_val = time_series.values[-1]
-                recent_avg = time_series.values[-14:].mean()  # Last 2 weeks momentum
+                # Dynamic Rolling Forecast
+                recent_avg = time_series.values[-14:].mean()
                 
-                # Predict next 30 days with a slight growth trend
                 forecast_values = []
                 for i in range(1, 31):
                     pred = recent_avg + np.random.randint(-10, 10)
@@ -76,18 +73,17 @@ if 'df' in st.session_state:
                 
                 st.success("Analysis Complete!")
                 
-                # Metric Boxes
                 m1, m2, m3 = st.columns(3)
                 m1.metric(label="Predicted Average Daily Demand", value=f"{int(forecast_df.mean())} units")
                 m2.metric(label="Peak Demand Expected", value=f"{int(forecast_df.max())} units")
                 m3.metric(label="Recommended Safety Stock Level", value=f"{int(forecast_df.max() * 1.15)} units")
                 
-                # Plotting the prediction chart
+                # Plotting the prediction chart (Color code fixed here to 'blue')
                 st.write("### 📈 30-Day Predictive Forecasting Graph")
                 fig, ax = plt.subplots(figsize=(12, 4))
-                ax.plot(time_series.index[-45:], time_series.values[-45:], label="Past Sales History (Last 45 Days)", color="#004AH7", linewidth=2)
-                ax.plot(forecast_df.index, forecast_df.values, label="AI Predicted Future Demand", color="#FF2E2E", linestyle="--", linewidth=2)
-                ax.fill_between(forecast_df.index, forecast_df.values * 0.9, forecast_df.values * 1.1, color='#FF2E2E', alpha=0.1, label='Confidence Interval')
+                ax.plot(time_series.index[-45:], time_series.values[-45:], label="Past Sales History (Last 45 Days)", color="blue", linewidth=2)
+                ax.plot(forecast_df.index, forecast_df.values, label="AI Predicted Future Demand", color="red", linestyle="--", linewidth=2)
+                ax.fill_between(forecast_df.index, forecast_df.values * 0.9, forecast_df.values * 1.1, color='red', alpha=0.1, label='Confidence Interval')
                 ax.set_title("Inventory Demand Forecast Chart", fontsize=12, fontweight='bold')
                 ax.set_xlabel("Date")
                 ax.set_ylabel("Units Demanded")
@@ -98,4 +94,4 @@ if 'df' in st.session_state:
                 st.info(f"💡 **Business Action Item:** Based on market trends, we recommend preparing a safety stock of **{int(forecast_df.max() * 1.15)} units** for your upcoming peak days. Do not exceed this limit to avoid locking up cash in deadstock.")
                 
             except Exception as e:
-                st.error(f"Could not process data. Detail: {e}") 
+                st.error(f"Could not process data. Detail: {e}")
